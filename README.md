@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Chanterelle 🍄
 
-## Getting Started
+A mushroom-themed Cardano wallet companion built with Next.js 16 and the
+[Evolution SDK](https://github.com/IntersectMBO/evolution-sdk). The UI is a set of floating cards:
 
-First, run the development server:
+| Card | What it does |
+| --- | --- |
+| **The Forager** | Detects CIP-30 browser wallets (Lace, Eternl, …), connects and disconnects |
+| **Forest Floor** | Wallet balance, tokens, UTxOs, and how much is stored in the cellar |
+| **The Cellar** | **Deposit** ADA into, and **withdraw** it from, a personal vault |
+| **Spore Post** | Send ADA to any address |
+| **Mycelium Log** | Transactions submitted from this browser, with explorer links |
+| **Field Notes** | Network, provider, faucet link |
+
+## Run it
 
 ```bash
+npm install
+cp .env.example .env.local   # optional: the defaults work
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000, switch your wallet to the **preprod** testnet, and get test ADA from the
+[faucet](https://docs.cardano.org/cardano-testnets/tools/faucet/).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `NEXT_PUBLIC_CARDANO_NETWORK` | `preprod` | `preprod`, `preview` or `mainnet` |
+| `BLOCKFROST_PROJECT_ID` | none | Server-only. If unset, the public Koios API is used |
+| `KOIOS_TOKEN` / `KOIOS_URL` | none | Optional Koios overrides |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How it works
 
-## Learn More
+Evolution SDK splits work so that keys and provider credentials never mix:
 
-To learn more about Next.js, take a look at the following resources:
+```
+Browser (CIP-30 wallet)              Next.js route handlers (provider)
+───────────────────────              ─────────────────────────────────
+Client.make(chain).withCip30(api)    Client.make(chain).withBlockfrost|withKoios(...)
+ address(), getUtxos()  ──────────►  /api/tx/build: read-only client .withAddress(user)
+                                     builds the unsigned tx (coin selection + fee)
+ signTx(txCbor) ◄────────────────── txCbor
+ addVKeyWitnessesHex ─────────────►  /api/tx/submit → provider.submitTx
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/lib/cardano/server.ts`: provider client, cellar derivation, and the transaction builders
+- `src/lib/cardano/browser.ts`: wallet detection, connect, and build → sign → submit
+- `src/components/wallet/WalletProvider.tsx`: React state shared by the cards
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### The Cellar (deposit / withdraw)
 
-## Deploy on Vercel
+The cellar is a per-user **native script** (`ScriptPubKey(owner payment key hash)`), so only the
+owner's key can spend from it. There's no Plutus and no collateral. Its address reuses the owner's
+stake credential, so ADA in the cellar stays delegated.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Deposit**: pay ADA to the cellar address.
+- **Withdraw**: `attachScript` → `collectFrom(all cellar UTxOs)` → `addSigner(owner)`. Whatever
+  stays behind is paid back to the cellar, and the rest goes to the wallet as change. Note that
+  `attachScript` must come before `collectFrom`, or the builder asks for a Plutus redeemer.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Anyone can deposit into a cellar if they know its address. Only the owner can withdraw.
