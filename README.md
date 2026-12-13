@@ -1,61 +1,83 @@
 # FungiFi 🍄
 
-A mushroom-themed Cardano wallet companion built with Next.js 16 and the
-[Evolution SDK](https://github.com/IntersectMBO/evolution-sdk). The UI is a set of floating cards:
+The web app for fungi-fi's vault on Cardano, built with Next.js 16 and the
+[Evolution SDK](https://github.com/IntersectMBO/evolution-sdk). This repo is the one we deploy from. The
+app is developed in fungi-fi's `frontend/`, next to the validators, their spec (`spec/vault.md`) and the
+manager's tools. A user can:
 
-| Card | What it does |
-| --- | --- |
-| **The Forager** | Detects CIP-30 browser wallets (Lace, Eternl, …), connects and disconnects |
-| **Forest Floor** | Wallet balance, tokens, UTxOs, and how much is stored in the cellar |
-| **The Cellar** | **Deposit** ADA into, and **withdraw** it from, a personal vault |
-| **Spore Post** | Send ADA to any address |
-| **Mycelium Log** | Transactions submitted from this browser, with explorer links |
-| **Field Notes** | Network, provider, faucet link |
+- **deposit**: place an order that pays Ada into the vault, for shares;
+- **withdraw**: place an order that hands shares back, for Ada;
+- **cancel** either one, until it's filled.
+
+The page doesn't fill orders. The vault's manager does, with `settle` (`just vault keeper` in fungi-fi).
+**While nobody runs that, deposits and withdrawals wait**, though users can still cancel them. Shares are
+minted and paid at the NAV of that `settle`, so the figures the page shows before then are estimates.
+
+> **Not audited, and not ready for mainnet.** It runs on preprod.
 
 ## Run it
 
 ```bash
 npm install
-cp .env.example .env.local   # optional: the defaults work
 npm run dev
 ```
 
 Open http://localhost:3000, switch your wallet to the **preprod** testnet, and get test ADA from the
-[faucet](https://docs.cardano.org/cardano-testnets/tools/faucet/).
+[faucet](https://docs.cardano.org/cardano-testnets/tools/faucet/). Before you push: `npm run typecheck`,
+`npm run lint` and `npm run build`.
+
+## Deploy it
+
+It needs a Node.js host, not a static export: the server builds and submits the transactions. Every
+variable is optional, and without any of them it runs on preprod through Koios.
 
 | Variable | Default | Notes |
 | --- | --- | --- |
-| `NEXT_PUBLIC_CARDANO_NETWORK` | `preprod` | `preprod`, `preview` or `mainnet` |
-| `BLOCKFROST_PROJECT_ID` | none | Server-only. If unset, the public Koios API is used |
+| `NEXT_PUBLIC_CARDANO_NETWORK` | `preprod` | Only preprod has a vault |
+| `BLOCKFROST_PROJECT_ID` | none | Server-only. If unset, the public Koios API is used. Blockfrost closes preprod on 2026-12-30: remove it by then |
 | `KOIOS_TOKEN` / `KOIOS_URL` | none | Optional Koios overrides |
+| `PORCINI_URL` | none | fungi-fi's Porcini, for the vault's live value. Without it, the page shows the value at the latest `settle` |
+
+Don't set `INDEXER_URL`, `FUNGI_FI_DIR` or `DEV_MNEMONIC` on a deployment: they are for the local devnet.
+
+### The vault's addresses
+
+The app uses the vault in `src/lib/fungi/deployed/preprod.json`. That's the `onChain` part of fungi-fi's
+`off-chain/minswap/deployed/preprod/vault.json`, and all of it is public. After a new `just vault setup` on
+preprod, copy it again and deploy.
 
 ## How it works
 
-Evolution SDK splits work so that keys and provider credentials never mix:
-
 ```
-Browser (CIP-30 wallet)              Next.js route handlers (provider)
-───────────────────────              ─────────────────────────────────
-Client.make(chain).withCip30(api)    Client.make(chain).withBlockfrost|withKoios(...)
- address(), getUtxos()  ──────────►  /api/tx/build: read-only client .withAddress(user)
-                                     builds the unsigned tx (coin selection + fee)
- signTx(txCbor) ◄────────────────── txCbor
- addVKeyWitnessesHex ─────────────►  /api/tx/submit → provider.submitTx
+Browser (CIP-30 wallet)                  Next.js route handlers (server)
+───────────────────────                  ───────────────────────────────
+GET /api/config ──────────────────────►  the network
+wallet address + UTxOs ───────────────►  /api/wallet: balance, shares, the vault, my orders
+                                         /api/tx/build: the unsigned order (or cancel)
+CIP-30 signTx ◄───────────────────────   txCbor
+signed tx ────────────────────────────►  /api/tx/submit → provider.submitTx
 ```
 
-- `src/lib/cardano/server.ts`: provider client, cellar derivation, and the transaction builders
-- `src/lib/cardano/browser.ts`: wallet detection, connect, and build → sign → submit
-- `src/components/wallet/WalletProvider.tsx`: React state shared by the cards
+- `src/lib/fungi/vault.ts`: where the vault is, its datums, and the order datum.
+- `src/lib/cardano/server.ts`: the wallet's context, the summary, and the three transactions.
+- `src/lib/cardano/provider.ts`: Blockfrost or Koios (and fungi-fi's local devnet).
+- `src/lib/cardano/browser.ts`, `src/components/wallet/WalletProvider.tsx`: wallets, and the page's state.
 
-### The Cellar (deposit / withdraw)
+| Action | What it does |
+| --- | --- |
+| Deposit | Pays `amount + 3 ADA` to the order address, with an inline order datum: `[owner, payout, Deposit(amount), fee 1 ADA, min_out 1]` |
+| Withdraw | Pays the shares and 3 ADA to the order address, with `Withdraw(shares)` |
+| Cancel | Spends your orders with the `Cancel` redeemer, using the order script's reference UTxO, signed by your key |
 
-The cellar is a per-user **native script** (`ScriptPubKey(owner payment key hash)`), so only the
-owner's key can spend from it. There's no Plutus and no collateral. Its address reuses the owner's
-stake credential, so ADA in the cellar stays delegated.
+Of the 3 ADA, the manager keeps 1 for filling the order, and 2 come back with the shares or the Ada.
 
-- **Deposit**: pay ADA to the cellar address.
-- **Withdraw**: `attachScript` → `collectFrom(all cellar UTxOs)` → `addSigner(owner)`. Whatever
-  stays behind is paid back to the cellar, and the rest goes to the wallet as change. Note that
-  `attachScript` must come before `collectFrom`, or the builder asks for a Plutus redeemer.
+### Copying changes from fungi-fi
 
-Anyone can deposit into a cellar if they know its address. Only the owner can withdraw.
+These differ here on purpose, so that the app runs without a fungi-fi checkout next to it. Don't overwrite
+them:
+
+- `src/lib/fungi/vault.ts` and `deployed/`: the vault's addresses are part of the app.
+- `src/lib/cardano/env.ts`, `provider.ts`: nothing outside the app is read unless `FUNGI_FI_DIR` is set.
+- `src/lib/cardano/server.ts`, `src/components/vault/parts.tsx`: Porcini is only asked when `PORCINI_URL` is set.
+- `src/components/Header.tsx`, `src/lib/vaults.ts`, `src/lib/cardano/types.ts`: wording.
+- `package.json`: its name, and no fixed port, so that the host can choose one.
