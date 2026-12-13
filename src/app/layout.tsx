@@ -14,7 +14,8 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Chanterelle · a Cardano wallet",
+  title: "FungiFi · Cardano vaults",
+  applicationName: "FungiFi",
   description: "Forage, store and share ADA from your Cardano wallet. Built on the Evolution SDK.",
 };
 

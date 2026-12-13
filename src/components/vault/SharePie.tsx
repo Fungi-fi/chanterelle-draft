@@ -72,7 +72,7 @@ export function SharePie({ vault }: { vault: Vault }) {
         <path
           d={slice(hasSlice && !tiny ? degrees : 0, 360)}
           fill={theme.rest}
-          stroke="#fbf3e4"
+          stroke="#f9f6ff"
           strokeWidth="2"
           onMouseEnter={() => setHover("rest")}
           onMouseLeave={() => setHover(null)}
@@ -84,7 +84,7 @@ export function SharePie({ vault }: { vault: Vault }) {
           <path
             d={slice(0, degrees)}
             fill={theme.accent}
-            stroke="#fbf3e4"
+            stroke="#f9f6ff"
             strokeWidth={tiny ? 0 : 2}
             onMouseEnter={() => setHover("you")}
             onMouseLeave={() => setHover(null)}
@@ -103,10 +103,10 @@ export function SharePie({ vault }: { vault: Vault }) {
             <polyline
               points={`${lx1},${ly1} ${lx2},${ly2} ${lx2 + 22},${ly2}`}
               fill="none"
-              stroke="#2a1f17"
+              stroke="#1d1530"
               strokeWidth="1.5"
             />
-            <text x={lx2 + 26} y={ly2 + 4} fontSize="13" fontWeight="700" fill="#2a1f17">
+            <text x={lx2 + 26} y={ly2 + 4} fontSize="13" fontWeight="700" fill="#1d1530">
               You
             </text>
             {/* Larger invisible hit target */}

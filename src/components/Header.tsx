@@ -1,11 +1,11 @@
 "use client";
 
 import { ExternalLink, LogOut, RefreshCw, Wallet } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 
 import { explorerAddress, NETWORK, NETWORK_LABEL } from "@/lib/cardano/network";
 import { formatAda, shorten } from "@/lib/cardano/format";
-import { ChanterelleMark } from "@/components/art/Mushrooms";
 import { useWallet } from "@/components/wallet/WalletProvider";
 
 /** Logo, network badge, and the wallet button with its picker / account menu. */
@@ -43,11 +43,18 @@ export function Header() {
   return (
     <header className="relative z-40 mx-auto flex max-w-[90rem] items-center justify-between gap-4 px-5 pt-6 sm:px-8">
       <div className="flex items-center gap-3">
-        <ChanterelleMark className="size-11 drop-shadow-[0_6px_16px_rgb(227_130_15/0.55)]" />
-        <div>
-          <p className="font-display text-2xl leading-none font-semibold text-cream">Chanterelle</p>
-          <p className="text-xs font-semibold text-chanterelle-200/80">Cardano vaults</p>
-        </div>
+        {/* The negative margin offsets the blank border inside the image file. */}
+        <Image
+          src="/Fungifi_Transparent_W.png"
+          alt="FungiFi"
+          width={201}
+          height={64}
+          loading="eager"
+          className="-ml-2 h-12 w-auto shrink-0 sm:h-16"
+        />
+        <p className="hidden border-l border-cream/20 pl-3 text-xs font-semibold text-brand-200/80 md:block">
+          Cardano vaults
+        </p>
       </div>
 
       <div className="flex items-center gap-2">
@@ -55,7 +62,7 @@ export function Header() {
           className={`hidden rounded-full border px-3 py-1.5 text-xs font-bold sm:inline-block ${
             NETWORK === "mainnet"
               ? "border-amanita/50 bg-amanita/15 text-[#ffb4a6]"
-              : "border-lichen/30 bg-moss/20 text-lichen"
+              : "border-aqua-500/30 bg-aqua-500/15 text-aqua-200"
           }`}
         >
           {NETWORK_LABEL[NETWORK]}
@@ -67,8 +74,8 @@ export function Header() {
             aria-expanded={pickerOpen}
             className={
               wallet
-                ? "flex items-center gap-2 rounded-full border border-chanterelle-300/30 bg-chanterelle-500/15 px-3.5 py-1.5 font-mono text-xs font-bold text-chanterelle-100 transition hover:bg-chanterelle-500/25"
-                : "flex items-center gap-2 rounded-full bg-gradient-to-b from-chanterelle-400 to-chanterelle-600 px-4 py-2 text-sm font-bold text-cream shadow-[0_8px_18px_-8px_rgb(194_98_10/0.9)] transition hover:from-chanterelle-300 hover:to-chanterelle-500"
+                ? "flex items-center gap-2 rounded-full border border-brand-300/30 bg-brand-500/15 px-3.5 py-1.5 font-mono text-xs font-bold text-brand-100 transition hover:bg-brand-500/25"
+                : "flex items-center gap-2 rounded-full bg-gradient-to-b from-brand-500 to-brand-700 px-4 py-2 text-sm font-bold text-cream shadow-[0_8px_18px_-8px_rgb(142_86_246/0.9)] transition hover:from-brand-600 hover:to-brand-800"
             }
           >
             <Wallet className="size-4" />
@@ -85,8 +92,8 @@ export function Header() {
                 <div className="space-y-3 p-1">
                   <div>
                     <p className="font-display text-lg font-semibold">{walletName}</p>
-                    <p className="flex items-center gap-1.5 text-xs font-bold text-moss-deep">
-                      <span className="size-2 rounded-full bg-moss" /> Connected · {NETWORK_LABEL[NETWORK]}
+                    <p className="flex items-center gap-1.5 text-xs font-bold text-aqua-800">
+                      <span className="size-2 rounded-full bg-aqua-600" /> Connected · {NETWORK_LABEL[NETWORK]}
                     </p>
                   </div>
                   <div className="flex items-center justify-between gap-2 rounded-2xl bg-parchment/70 px-3 py-2">
@@ -97,7 +104,7 @@ export function Header() {
                       href={explorerAddress(wallet.address)}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-chanterelle-700"
+                      className="text-brand-700"
                       aria-label="View address on explorer"
                     >
                       <ExternalLink className="size-3.5" />
@@ -131,13 +138,13 @@ export function Header() {
                       key={w.key}
                       disabled={connecting}
                       onClick={() => connect(w.key)}
-                      className="flex items-center gap-3 rounded-2xl px-2.5 py-2 text-left font-bold transition hover:bg-chanterelle-100 disabled:opacity-60"
+                      className="flex items-center gap-3 rounded-2xl px-2.5 py-2 text-left font-bold transition hover:bg-brand-100 disabled:opacity-60"
                     >
                       {w.icon ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={w.icon} alt="" className="size-8 rounded-lg" />
                       ) : (
-                        <span className="grid size-8 place-items-center rounded-lg bg-chanterelle-200">
+                        <span className="grid size-8 place-items-center rounded-lg bg-brand-200">
                           <Wallet className="size-4" />
                         </span>
                       )}
@@ -148,11 +155,11 @@ export function Header() {
               ) : (
                 <p className="p-2 text-sm font-semibold text-bark-light">
                   No Cardano wallet found. Install{" "}
-                  <a className="text-chanterelle-700 underline" href="https://www.lace.io" target="_blank" rel="noreferrer">
+                  <a className="text-brand-700 underline" href="https://www.lace.io" target="_blank" rel="noreferrer">
                     Lace
                   </a>{" "}
                   or{" "}
-                  <a className="text-chanterelle-700 underline" href="https://eternl.io" target="_blank" rel="noreferrer">
+                  <a className="text-brand-700 underline" href="https://eternl.io" target="_blank" rel="noreferrer">
                     Eternl
                   </a>
                   , switch it to {NETWORK_LABEL[NETWORK]}, then reload.

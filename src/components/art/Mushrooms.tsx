@@ -1,38 +1,3 @@
-import type { SVGProps } from "react";
-
-/** A chanterelle: funnel cap with wavy rim and gills running down the stem. */
-export function ChanterelleMark(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 64 64" fill="none" aria-hidden {...props}>
-      <defs>
-        <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fcd68b" />
-          <stop offset="1" stopColor="#e3820f" />
-        </linearGradient>
-        <linearGradient id="stem" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f4a127" />
-          <stop offset="1" stopColor="#c2620a" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M6 20c4-5 10-3 14-6s9-4 12-2 8-1 12 1 9 0 13 4c2 2-1 5-4 7-6 4-13 6-17 10-2 2-3 6-3 10v12c0 2-2 3-4 3h-2c-2 0-3-1-3-3V44c0-5-2-8-5-11-4-4-10-5-13-9-1-1-1-3 0-4Z"
-        fill="url(#stem)"
-      />
-      <path
-        d="M6 20c4-5 10-3 14-6s9-4 12-2 8-1 12 1 9 0 13 4c2 2-1 5-4 7-7 3-15 4-23 4S15 27 8 24c-2-1-3-3-2-4Z"
-        fill="url(#cap)"
-      />
-      <path
-        d="M20 27c3 5 7 9 9 15M28 29c1 5 2 9 2 14M37 29c-2 4-4 9-5 14M45 27c-4 4-8 9-10 14"
-        stroke="#9b460d"
-        strokeOpacity=".45"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 /** Silhouetted mushroom cluster for the forest floor along the bottom of the page. */
 export function ForestFloor({ className }: { className?: string }) {
   return (
@@ -44,11 +9,11 @@ export function ForestFloor({ className }: { className?: string }) {
     >
       <defs>
         <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2a1f17" />
-          <stop offset="1" stopColor="#14100c" />
+          <stop offset="0" stopColor="#1d1530" />
+          <stop offset="1" stopColor="#0d0a17" />
         </linearGradient>
       </defs>
-      <g fill="#3c4a22" opacity=".55">
+      <g fill="#0c4356" opacity=".55">
         <path d="M0 170c120-30 260-40 380-20s260 30 400 0 300-40 420-10 180 20 240 10v70H0Z" />
       </g>
       <g fill="url(#floor)">

@@ -20,7 +20,7 @@ export function VaultCard({ vault, index, onExpand }: { vault: Vault; index: num
           <RiskBadge risk={vault.risk} />
           <button
             onClick={onExpand}
-            className="rounded-xl p-2 text-chanterelle-700 transition hover:bg-chanterelle-100"
+            className="rounded-xl p-2 text-brand-700 transition hover:bg-brand-100"
             aria-label={`Expand ${vault.name}`}
             title="Expand"
           >

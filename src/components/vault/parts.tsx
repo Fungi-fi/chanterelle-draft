@@ -11,19 +11,19 @@ import { Button, CopyButton, Field, Notice, TextInput } from "@/components/ui/co
 import { useWallet } from "@/components/wallet/WalletProvider";
 
 export const RISK: Record<RiskLevel, { level: number; badge: string; dot: string }> = {
-  Low: { level: 1, badge: "bg-moss/15 text-moss-deep border-moss/30", dot: "bg-moss" },
-  Medium: { level: 2, badge: "bg-chanterelle-100 text-chanterelle-800 border-chanterelle-400/40", dot: "bg-chanterelle-500" },
+  Low: { level: 1, badge: "bg-aqua-500/15 text-aqua-800 border-aqua-600/30", dot: "bg-aqua-600" },
+  Medium: { level: 2, badge: "bg-amber-100 text-amber-800 border-amber-400/40", dot: "bg-amber-500" },
   High: { level: 3, badge: "bg-amanita/10 text-amanita border-amanita/30", dot: "bg-amanita" },
 };
 
 /**
  * Per-vault colors for the share pie: `accent` is the user's slice (emphasis);
  * `rest` is the rest of the vault, a lighter step of the same hue that still
- * holds its edge against the cream card.
+ * holds its edge against the light card.
  */
 export const VAULT_THEME: Record<string, { accent: string; rest: string }> = {
-  chanterelle: { accent: "#d9700b", rest: "#f6d59a" },
-  morel: { accent: "#7a4c27", rest: "#dcc6a3" },
+  chanterelle: { accent: "#8e56f6", rest: "#d3bffc" },
+  morel: { accent: "#0098b8", rest: "#a3e4f2" },
   amanita: { accent: "#c8432f", rest: "#efb8ab" },
 };
 
@@ -77,11 +77,11 @@ export function VaultStats({ vault, large }: { vault: Vault; large?: boolean }) 
   return (
     <dl className="grid grid-cols-3 gap-2">
       <Stat label="APY" large={large}>
-        <span className="text-chanterelle-600">{vault.apy.toFixed(1)}%</span>
+        <span className="text-brand-600">{vault.apy.toFixed(1)}%</span>
       </Stat>
       <Stat label="TVL" large={large}>
         {compactAda.format(vault.tvlAda)}
-        <span className="ml-1 text-base text-chanterelle-600">₳</span>
+        <span className="ml-1 text-base text-brand-600">₳</span>
       </Stat>
       <Stat label="Risk" large={large}>
         <RiskDots risk={vault.risk} className={large ? "h-9" : "h-8"} />
@@ -94,15 +94,15 @@ export function VaultStats({ vault, large }: { vault: Vault; large?: boolean }) 
 export function DepositPanel({ vault }: { vault: Vault }) {
   const { connected, loaded, position, depositedL } = useVaultPosition(vault);
   return (
-    <div className="flex items-end justify-between gap-3 rounded-2xl bg-gradient-to-br from-moss-deep to-bark px-4 py-3.5 text-cream">
+    <div className="flex items-end justify-between gap-3 rounded-2xl bg-gradient-to-br from-brand-900 to-bark px-4 py-3.5 text-cream">
       <div>
-        <p className="text-[11px] font-bold tracking-widest text-lichen uppercase">Your deposit</p>
+        <p className="text-[11px] font-bold tracking-widest text-aqua-200 uppercase">Your deposit</p>
         <p className="font-display text-3xl font-semibold">
-          {connected ? (loaded ? formatAda(depositedL) : "…") : "—"} <span className="text-chanterelle-300">₳</span>
+          {connected ? (loaded ? formatAda(depositedL) : "…") : "—"} <span className="text-aqua-500">₳</span>
         </p>
       </div>
       {position && (
-        <div className="text-right text-[11px] text-lichen/80">
+        <div className="text-right text-[11px] text-aqua-200/80">
           <p className="font-mono" title={position.address}>
             {shorten(position.address, 10, 5)}
           </p>
@@ -168,7 +168,7 @@ export function VaultActions({ vault }: { vault: Vault }) {
               setResult(null);
             }}
             className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-sm font-bold transition ${
-              mode === m ? "bg-cream text-chanterelle-700 shadow-sm" : "text-bark-light hover:text-bark"
+              mode === m ? "bg-cream text-brand-700 shadow-sm" : "text-bark-light hover:text-bark"
             }`}
           >
             <Icon className="size-4" /> {label}
@@ -195,7 +195,7 @@ export function VaultActions({ vault }: { vault: Vault }) {
 
       <div className="flex gap-2">
         <Button
-          variant={mode === "deposit" ? "primary" : "moss"}
+          variant={mode === "deposit" ? "primary" : "secondary"}
           className="flex-1 py-3"
           busy={busy}
           disabled={!lovelace || tooMuch || Boolean(pending)}

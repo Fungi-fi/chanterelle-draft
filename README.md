@@ -1,4 +1,4 @@
-# Chanterelle 🍄
+# FungiFi 🍄
 
 A mushroom-themed Cardano wallet companion built with Next.js 16 and the
 [Evolution SDK](https://github.com/IntersectMBO/evolution-sdk). The UI is a set of floating cards:

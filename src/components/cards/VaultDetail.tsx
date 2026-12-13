@@ -41,7 +41,7 @@ export function VaultDetail({ vault, onMinimize }: { vault: Vault; onMinimize: (
           <RiskBadge risk={vault.risk} />
           <button
             onClick={onMinimize}
-            className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-chanterelle-700 transition hover:bg-chanterelle-100"
+            className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold text-brand-700 transition hover:bg-brand-100"
             title="Back to all vaults (Esc)"
           >
             <Minimize2 className="size-4" /> All vaults
@@ -71,7 +71,7 @@ export function VaultDetail({ vault, onMinimize }: { vault: Vault; onMinimize: (
         </div>
 
         {/* Right: wallet actions */}
-        <div className="flex min-h-0 flex-col gap-5 border-t border-chanterelle-700/15 bg-parchment/40 p-7 lg:border-t-0 lg:border-l lg:p-8">
+        <div className="flex min-h-0 flex-col gap-5 border-t border-brand-700/15 bg-parchment/40 p-7 lg:border-t-0 lg:border-l lg:p-8">
           <h3 className="font-display text-xl font-semibold">Manage your position</h3>
           <DepositPanel vault={vault} />
           <VaultActions vault={vault} />
@@ -88,7 +88,7 @@ export function VaultDetail({ vault, onMinimize }: { vault: Vault; onMinimize: (
                   const Icon = a.action === "deposit" ? ArrowDownToLine : ArrowUpFromLine;
                   return (
                     <li key={a.id} className="flex items-center gap-3 rounded-2xl px-2 py-2 hover:bg-parchment/70">
-                      <span className="grid size-8 place-items-center rounded-xl bg-chanterelle-100 text-chanterelle-800">
+                      <span className="grid size-8 place-items-center rounded-xl bg-brand-100 text-brand-800">
                         <Icon className="size-4" />
                       </span>
                       <span className="flex-1 text-sm font-bold">

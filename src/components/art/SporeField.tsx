@@ -26,15 +26,15 @@ const SPORES = Array.from({ length: 46 }, (_, i) => ({
 export function SporeField() {
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden>
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2b2418_0%,#14100c_60%)]" />
-      <div className="animate-glow absolute -top-40 left-1/2 h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-chanterelle-500/20 blur-3xl" />
-      <div className="animate-glow absolute top-1/3 -left-40 h-[30rem] w-[30rem] rounded-full bg-moss/15 blur-3xl [animation-delay:-3s]" />
-      <div className="animate-glow absolute right-[-10rem] bottom-20 h-[28rem] w-[28rem] rounded-full bg-chanterelle-700/20 blur-3xl [animation-delay:-1.5s]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#241a42_0%,#0d0a17_60%)]" />
+      <div className="animate-glow absolute -top-40 left-1/2 h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-brand-500/20 blur-3xl" />
+      <div className="animate-glow absolute top-1/3 -left-40 h-[30rem] w-[30rem] rounded-full bg-aqua-500/10 blur-3xl [animation-delay:-3s]" />
+      <div className="animate-glow absolute right-[-10rem] bottom-20 h-[28rem] w-[28rem] rounded-full bg-brand-700/20 blur-3xl [animation-delay:-1.5s]" />
 
       {SPORES.map((s) => (
         <span
           key={s.id}
-          className="spore animate-spore absolute bottom-[-2vh] rounded-full bg-spore shadow-[0_0_8px_2px_rgb(253_233_184/0.45)]"
+          className="spore animate-spore absolute bottom-[-2vh] rounded-full bg-spore shadow-[0_0_8px_2px_rgb(0_219_255/0.45)]"
           style={
             {
               left: `${s.left}%`,

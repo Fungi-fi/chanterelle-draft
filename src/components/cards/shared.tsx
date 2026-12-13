@@ -18,7 +18,7 @@ export function TxLink({ hash }: { hash: string }) {
       href={explorerTx(hash)}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-1 font-mono text-xs font-bold text-chanterelle-700 underline-offset-2 hover:underline"
+      className="inline-flex items-center gap-1 font-mono text-xs font-bold text-brand-700 underline-offset-2 hover:underline"
     >
       {shorten(hash, 8, 6)}
       <ExternalLink className="size-3" />

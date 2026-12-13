@@ -1,28 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  /* Chanterelle: apricot-gold caps */
-  --color-chanterelle-50: #fff8eb;
-  --color-chanterelle-100: #feecc7;
-  --color-chanterelle-200: #fcd68b;
-  --color-chanterelle-300: #f9bb4f;
-  --color-chanterelle-400: #f4a127;
-  --color-chanterelle-500: #e3820f;
-  --color-chanterelle-600: #c2620a;
-  --color-chanterelle-700: #9b460d;
-  --color-chanterelle-800: #7e3812;
-  --color-chanterelle-900: #682f12;
+  /* Brand purple: the logo's mushroom cap (500 is the exact logo colour) */
+  --color-brand-50: #f7f3ff;
+  --color-brand-100: #ede4ff;
+  --color-brand-200: #dccbff;
+  --color-brand-300: #c3a6fd;
+  --color-brand-400: #a97ffa;
+  --color-brand-500: #8e56f6;
+  --color-brand-600: #7a3fe4;
+  --color-brand-700: #6529c4;
+  --color-brand-800: #4f219a;
+  --color-brand-900: #3a1a70;
 
-  /* Forest floor */
-  --color-loam: #14100c;
-  --color-bark: #2a1f17;
-  --color-bark-light: #4a3a2c;
-  --color-moss: #7d9046;
-  --color-moss-deep: #3c4a22;
-  --color-lichen: #c9d6a3;
-  --color-cream: #fbf3e4;
-  --color-parchment: #f3e6cc;
-  --color-spore: #fde9b8;
+  /* Brand cyan: the logo's stem (500 is the exact logo colour) */
+  --color-aqua-200: #a8f1ff;
+  --color-aqua-500: #00dbff;
+  --color-aqua-600: #0098b8;
+  --color-aqua-800: #005566;
+
+  /* Surfaces and text: near-black and near-white, tinted purple */
+  --color-loam: #0d0a17;
+  --color-bark: #1d1530;
+  --color-bark-light: #51476b;
+  --color-cream: #f9f6ff;
+  --color-parchment: #ebe4fb;
+  --color-spore: #a8f1ff;
+
+  /* Errors and high risk */
   --color-amanita: #c8432f;
 
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
@@ -30,10 +35,10 @@
 
   --shadow-float:
     0 1px 0 rgb(255 255 255 / 0.6) inset, 0 30px 60px -20px rgb(0 0 0 / 0.65),
-    0 18px 30px -18px rgb(227 130 15 / 0.35);
+    0 18px 30px -18px rgb(142 86 246 / 0.35);
   --shadow-float-hover:
     0 1px 0 rgb(255 255 255 / 0.6) inset, 0 44px 80px -24px rgb(0 0 0 / 0.75),
-    0 24px 40px -18px rgb(227 130 15 / 0.5);
+    0 24px 40px -18px rgb(142 86 246 / 0.5);
 
   --animate-spore: spore-rise linear infinite;
   --animate-glow: glow 6s ease-in-out infinite;
@@ -127,7 +132,7 @@ body {
 .gills {
   background-image: repeating-linear-gradient(
     100deg,
-    rgb(155 70 13 / 0.1) 0 1px,
+    rgb(142 86 246 / 0.1) 0 1px,
     transparent 1px 9px
   );
 }

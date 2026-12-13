@@ -20,7 +20,7 @@ interface FloatingCardProps {
 
 const CONTROLS = "button, a, input, select, textarea, label, [role=tab]";
 
-/** A cream card that floats above the forest floor. */
+/** A light card that floats above the forest floor. */
 export function FloatingCard({
   eyebrow,
   title,
@@ -47,14 +47,14 @@ export function FloatingCard({
       } ${onActivate ? "cursor-pointer" : ""} ${className}`}
       style={{ "--sprout-delay": `${index * 0.12}s` } as CSSProperties}
     >
-      <header className="gills flex items-start gap-3.5 border-b border-chanterelle-700/15 bg-gradient-to-b from-chanterelle-100/80 to-transparent px-7 pt-6 pb-5">
+      <header className="gills flex items-start gap-3.5 border-b border-brand-700/15 bg-gradient-to-b from-brand-100/80 to-transparent px-7 pt-6 pb-5">
         {icon && (
-          <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-chanterelle-300 to-chanterelle-600 text-cream shadow-[0_6px_14px_-6px_rgb(155_70_13/0.8)]">
+          <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-700 text-cream shadow-[0_6px_14px_-6px_rgb(101_41_196/0.8)]">
             {icon}
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[11px] font-bold tracking-[0.2em] text-chanterelle-700 uppercase">{eyebrow}</p>
+          <p className="truncate text-[11px] font-bold tracking-[0.2em] text-brand-700 uppercase">{eyebrow}</p>
           <h2 className={`font-display leading-tight font-semibold text-bark ${expanded ? "text-3xl" : "text-[1.65rem]"}`}>
             {title}
           </h2>
