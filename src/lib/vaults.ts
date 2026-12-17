@@ -20,8 +20,11 @@ export interface Vault {
   name: string;
   /** For the card's eyebrow: how it compares with the others. */
   risk: string;
+  /** One sentence, always on the card. */
   blurb: string;
-  /** How it can lose Ada, in plain words. */
+  /** The rest of its strategy: in the card's info popover. */
+  strategy: string;
+  /** How it can lose Ada, in plain words: in the card's info popover. */
   risks: string;
 }
 
@@ -30,8 +33,8 @@ export const VAULTS: readonly Vault[] = [
     id: "conservative",
     name: "Conservative",
     risk: "Lower risk · Enoki V2",
-    blurb:
-      "Deep pools of ADA and a stablecoin only. At least a quarter of the vault stays in ADA, and it moves rarely: it judges a pool on a week of trading.",
+    blurb: "Deep pools of ADA and a stablecoin only.",
+    strategy: "At least a quarter of the vault stays in ADA, and it moves rarely: it judges a pool on a week of trading.",
     risks:
       "When ADA rises against the dollar, its stablecoins are worth less ADA, and so are your shares. A stablecoin can also lose its peg.",
   },
@@ -39,7 +42,8 @@ export const VAULTS: readonly Vault[] = [
     id: "balanced",
     name: "Balanced",
     risk: "Medium risk · Enoki V2",
-    blurb:
+    blurb: "A balanced selection of the best pools.",
+    strategy:
       "The best fees of the last day that clearly pay for their costs, in pools that are deep enough. At least a tenth of the vault stays in ADA.",
     risks:
       "It doesn't look at what a token is. If one slides slowly while its fees look good, nothing stops the loss until the pool's yield over a week is clearly negative.",
@@ -48,7 +52,8 @@ export const VAULTS: readonly Vault[] = [
     id: "aggressive",
     name: "Aggressive",
     risk: "Higher risk · Enoki V2",
-    blurb:
+    blurb: "Established tokens in smaller stakes.",
+    strategy:
       "Established tokens, and up to five small stakes in less trusted ones with high yields, at most 8% of the vault in each when it buys. It reacts within hours.",
     risks:
       "Less trusted tokens are the likeliest to crash or go to zero. Small stakes limit what one of them costs, but if all of them fail together, about a third of the vault is gone.",

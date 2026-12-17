@@ -15,8 +15,8 @@ import {
   useVaultPosition,
   VaultActions,
   VaultNotes,
-  VaultRisks,
   VaultStats,
+  VaultSummary,
 } from "@/components/vault/parts";
 import { SharePie, SharePieLegend } from "@/components/vault/SharePie";
 import { TxLink } from "./shared";
@@ -81,8 +81,7 @@ export function VaultDetail({ vault, onMinimize }: { vault: Vault; onMinimize: (
             <SharePieLegend />
             <VaultStats />
             <VaultNotes />
-            <p className="text-sm leading-relaxed text-bark-light">{vault.blurb}</p>
-            <VaultRisks vault={vault} />
+            <VaultSummary vault={vault} placement="top" />
           </div>
         </div>
 

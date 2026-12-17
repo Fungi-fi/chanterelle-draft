@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownToLine, ArrowUpFromLine, Clock, Wallet, X } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Clock, Info, Wallet, X } from "lucide-react";
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 import { adaToLovelace, formatAda } from "@/lib/cardano/format";
@@ -144,12 +144,45 @@ export function VaultNotes() {
   );
 }
 
-/** How this vault can lose Ada. Shown wherever one can deposit. */
-export function VaultRisks({ vault }: { vault: Vault }) {
+/**
+ * The vault's one-line summary, with an info icon: hovering it (and only that) shows the
+ * rest of its strategy and how it can lose Ada. Shown wherever one can deposit.
+ * The popover opens below, or above with `placement="top"` where the card would clip it.
+ */
+export function VaultSummary({
+  vault,
+  placement = "bottom",
+  className = "",
+}: {
+  vault: Vault;
+  placement?: "top" | "bottom";
+  className?: string;
+}) {
   return (
-    <p className="text-xs leading-relaxed text-bark-light">
-      <span className="font-bold text-amanita">How it can lose ADA:</span> {vault.risks}
-    </p>
+    <div className={`relative ${className}`}>
+      <p className="text-sm leading-relaxed text-bark-light">
+        {vault.blurb}
+        <span className="group/info ml-1.5 inline-flex align-middle">
+          <Info
+            className="size-4 text-brand-700 transition group-hover/info:text-brand-500"
+            aria-label={`About ${vault.name}'s strategy and risks`}
+          />
+          <span
+            role="tooltip"
+            className={`pointer-events-none invisible absolute inset-x-0 z-30 space-y-2.5 rounded-2xl border border-brand-700/15 bg-cream p-4 text-xs leading-relaxed text-bark-light opacity-0 shadow-[0_12px_30px_-12px_rgb(29_21_48/0.45)] transition group-hover/info:visible group-hover/info:opacity-100 ${
+              placement === "top" ? "bottom-full mb-2" : "top-full mt-2"
+            }`}
+          >
+            <span className="block">
+              <span className="font-bold text-bark">Strategy:</span> {vault.strategy}
+            </span>
+            <span className="block">
+              <span className="font-bold text-amanita">How it can lose ADA:</span> {vault.risks}
+            </span>
+          </span>
+        </span>
+      </p>
+    </div>
   );
 }
 
