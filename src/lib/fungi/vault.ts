@@ -7,20 +7,22 @@ import { Address, Bytes, Data, InlineDatum, KeyHash, ScriptHash, type UTxO } fro
 
 import type { Connection } from "@/lib/cardano/env";
 import type { NetworkName } from "@/lib/cardano/network";
+import { DEFAULT_VAULT, VAULTS, type VaultId } from "@/lib/vaults";
 
-import preprodVault from "./deployed/preprod.json";
+import preprodBalanced from "./deployed/preprod/vault.json";
+import preprodConservative from "./deployed/preprod/vault-conservative.json";
 
-// The fungi-fi vault (spec/vault.md), as a user sees it: where it is, what it's worth,
-// and the orders that deposit into it and withdraw from it.
+// The fungi-fi vaults (spec/vault.md), as a user sees them: where each is, what it's
+// worth, and the orders that deposit into it and withdraw from it.
 //
-// Datum layouts are those of on-chain/lib/bonsai/v2/datums.ak, as off-chain/vault/data.ts
+// Datum layouts are those of on-chain/lib/enoki/v2/datums.ak, as off-chain/vault/data.ts
 // encodes them: `@list` records are plain lists of their fields, and sums are
 // constructors. Components share no code (AGENTS.md rule 5), so this is a port, like
 // Porcini's src/vault-state.ts: keep it in step with off-chain/vault/data.ts.
 
 // ── Where it is ──────────────────────────────────────────────────────────────
 
-/** vault.json's `onChain` (off-chain/vault/cli.ts). Addresses in bech32, tokens as units. */
+/** `onChain` in a vault's record (off-chain/vault/cli.ts). Addresses in bech32, tokens as units. */
 export interface VaultRecord {
   paramsAddress: string;
   vaultAddress: string;
@@ -46,33 +48,53 @@ const FIELDS = [
 /** There is no vault to use (yet), and what to do about it. */
 export class NoVault extends Error {}
 
+/** Its file's name (`recordName` in off-chain/vault/vaults.ts). */
+const recordName = (id: VaultId) => (id === DEFAULT_VAULT ? "vault.json" : `vault-${id}.json`);
+
 /**
- * The vaults this app is deployed against: the `onChain` part of fungi-fi's
- * off-chain/minswap/deployed/<network>/vault.json, which is gitignored there. They are
- * imported, not read from disk, so that they're in the build wherever it runs. After a new
- * `just vault setup` on a public network, copy its `onChain` here and deploy again.
+ * The vaults this app is deployed against: the `onChain` part of each of fungi-fi's
+ * off-chain/minswap/deployed/<network>/ records, which are gitignored there, under the same
+ * names. They are imported, not read from disk, so that they're in the build wherever it
+ * runs. After a new `just vault setup` on a public network, copy its `onChain` here and
+ * deploy again. A vault without one is "coming soon" on that network.
  */
-const DEPLOYED: Partial<Record<NetworkName, { onChain: VaultRecord }>> = { preprod: preprodVault };
+const DEPLOYED: Partial<Record<NetworkName, Partial<Record<VaultId, { onChain: VaultRecord }>>>> = {
+  preprod: { balanced: preprodBalanced, conservative: preprodConservative },
+};
 
-/** With FUNGI_FI_DIR set, the vault.json in that checkout wins over the one deployed here. */
-const vaultRecordPath = (conn: Connection) =>
+/** With FUNGI_FI_DIR set, the record in that checkout wins over the one deployed here. */
+const vaultRecordPath = (conn: Connection, id: VaultId) =>
   conn.projectDir &&
-  resolve(/*turbopackIgnore: true*/ conn.projectDir, "off-chain/minswap/deployed", conn.network, "vault.json");
+  resolve(/*turbopackIgnore: true*/ conn.projectDir, "off-chain/minswap/deployed", conn.network, recordName(id));
 
-export function loadVaultRecord(conn: Connection): VaultRecord {
-  const path = vaultRecordPath(conn);
+/** Whether this app knows where the vault is on this network: deployed with it, or in FUNGI_FI_DIR. */
+export function hasVaultRecord(conn: Connection, id: VaultId): boolean {
+  const path = vaultRecordPath(conn, id);
+  return Boolean((path && existsSync(path)) || DEPLOYED[conn.network]?.[id]);
+}
+
+const nameOf = (id: VaultId) => VAULTS.find((v) => v.id === id)!.name;
+const command = (name: string, id: VaultId) =>
+  `\`just -f off-chain/Justfile vault ${name}${id === DEFAULT_VAULT ? "" : ` --vault ${id}`}\``;
+
+/** The vault on record isn't on the chain. */
+export const notOnChain = (id: VaultId) =>
+  new NoVault(`The ${nameOf(id)} vault on record isn't on this chain. Was the devnet reset? Run ${command("setup", id)} in fungi-fi again.`);
+
+export function loadVaultRecord(conn: Connection, id: VaultId): VaultRecord {
+  const path = vaultRecordPath(conn, id);
   if (!path || !existsSync(path)) {
-    const deployed = DEPLOYED[conn.network];
+    const deployed = DEPLOYED[conn.network]?.[id];
     if (deployed) return deployed.onChain;
     throw new NoVault(
       conn.network === "devnet"
-        ? "There's no vault on this devnet yet. Run `just -f off-chain/Justfile vault setup` in fungi-fi, and set FUNGI_FI_DIR."
-        : `There's no vault on ${conn.network} yet.`,
+        ? `There's no ${nameOf(id)} vault on this devnet yet. Run ${command("setup", id)} in fungi-fi, and set FUNGI_FI_DIR.`
+        : `There's no ${nameOf(id)} vault on ${conn.network} yet.`,
     );
   }
   const { onChain } = JSON.parse(readFileSync(path, "utf-8")) as { onChain?: Partial<VaultRecord> };
   if (!onChain || FIELDS.some((f) => typeof onChain[f] !== "string")) {
-    throw new NoVault("vault.json doesn't say where the vault is yet. Run `just -f off-chain/Justfile vault status` once.");
+    throw new NoVault(`${recordName(id)} doesn't say where the vault is yet. Run ${command("status", id)} once.`);
   }
   return onChain as VaultRecord;
 }
@@ -185,28 +207,41 @@ export const ORDER_ADA = 2_000_000n;
 
 // ── Porcini (optional) ───────────────────────────────────────────────────────
 
-/** The part of Porcini's GET /vault that the page shows. Amounts are integer strings. */
+/** The part of Porcini's GET /vaults/:id that the page shows. Amounts are integer strings. */
 interface PorciniVault {
   network: string;
   nav: string | null;
   problem: string | null;
-  cash: string;
-  paused: boolean;
 }
 
 /**
- * The vault's value now, as the next `settle` would find it, from Porcini. undefined if
- * Porcini isn't running: the page then shows the NAV of the latest `settle`.
+ * A vault's value now, as the next `settle` would find it, from Porcini. Or why there is
+ * none, in words: the page then shows the NAV of the latest `settle`.
  */
-export async function fetchPorciniVault(baseUrl: string): Promise<PorciniVault | undefined> {
+export async function fetchPorciniVault(
+  baseUrl: string,
+  id: VaultId,
+  network: string,
+): Promise<{ nav: bigint } | { note: string }> {
+  // `/vault` is the balanced one, also for a Porcini from before there were others
+  const path = id === DEFAULT_VAULT ? "/vault" : `/vaults/${id}`;
   try {
-    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/vault`, {
+    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}${path}`, {
       cache: "no-store",
       signal: AbortSignal.timeout(3_000),
     });
-    if (!res.ok) return undefined;
-    return (await res.json()) as PorciniVault;
+    if (!res.ok) {
+      const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+      if (res.status === 404 && error === "not found") {
+        return { note: "Porcini is from before there were several vaults: restart it for the live value." };
+      }
+      return { note: "Porcini couldn't value the vault just now." };
+    }
+    const vault = (await res.json()) as PorciniVault;
+    // It may be following another chain, such as the devnet, on the same port
+    if (vault.network !== network) return { note: "Porcini is running on another network." };
+    return vault.nav ? { nav: BigInt(vault.nav) } : { note: vault.problem ?? "Porcini has no value for it." };
   } catch {
-    return undefined;
+    return { note: "Porcini isn't running: start it for the live value." };
   }
 }

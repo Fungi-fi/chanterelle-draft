@@ -1,5 +1,6 @@
 /** Wire types shared by the API routes and the browser. Amounts are integer strings. */
 
+import type { VaultId } from "../vaults";
 import type { NetworkName } from "./network";
 
 export type TxAction = "deposit" | "withdraw" | "cancel";
@@ -12,6 +13,8 @@ export interface ConfigResponse {
   explorer: string | null;
   /** Whether the server offers its devnet wallet (only ever on the devnet). */
   devWallet: boolean;
+  /** The vaults with a record on this network (`just vault setup` wrote it). Off the devnet, the others are coming soon. */
+  deployed: VaultId[];
 }
 
 export interface WalletRequest {
@@ -23,7 +26,7 @@ export interface WalletRequest {
   spent?: string[];
 }
 
-/** The vault, read from the chain, with Porcini's live valuation when it's running. */
+/** A vault, read from the chain, with Porcini's live valuation when it's running. */
 export type VaultInfo =
   | { status: "missing"; message: string }
   | {
@@ -31,7 +34,7 @@ export type VaultInfo =
       /** Value of the vault in lovelace: Porcini's live NAV, or the one of the latest `settle`. */
       nav: string;
       navSource: "porcini" | "last-settle";
-      /** Why Porcini's NAV isn't used, if PORCINI_URL is set and it isn't. */
+      /** Why Porcini's NAV isn't used, if it isn't. */
       navNote: string | null;
       totalShares: string;
       /** Ada held by the vault itself (not invested). */
@@ -55,11 +58,18 @@ export interface UserOrderView {
   lovelace: string;
 }
 
+/** A vault, and the connected wallet's place in it. */
+export interface VaultView {
+  info: VaultInfo;
+  /** The wallet's shares of this vault. */
+  shares: string;
+  orders: UserOrderView[];
+}
+
 export interface SummaryResponse {
   provider: string;
-  wallet: { lovelace: string; shares: string; tokenCount: number; utxoCount: number };
-  vault: VaultInfo;
-  orders: UserOrderView[];
+  wallet: { lovelace: string; tokenCount: number; utxoCount: number };
+  vaults: Record<VaultId, VaultView>;
 }
 
 export type TxParams =
@@ -67,7 +77,8 @@ export type TxParams =
   | { action: "withdraw"; shares: string | "all" }
   | { action: "cancel"; refs: string[] };
 
-export type BuildRequest = WalletRequest & TxParams;
+/** `vault`: which one the order is for, or was placed with. */
+export type BuildRequest = WalletRequest & TxParams & { vault: VaultId };
 
 export interface BuildResponse {
   txCbor: string;

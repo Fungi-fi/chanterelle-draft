@@ -1,0 +1,11 @@
+{
+  "onChain": {
+    "paramsAddress": "addr_test1wrss60cyhjkjrmd6fg65zjq42zx9pxlrnxa9s2w0xmr76wcez7zjf",
+    "vaultAddress": "addr_test1wrr5tjywlzq0ut0ty2uw36d7ndzdc9hc0x7rvp2w0dr4x2qw0wszt",
+    "orderAddress": "addr_test1wqrl3plg9s6zez3jjqwfrtu6x7k7pkplj6tmfdqdyfzxdzcf7zg4a",
+    "feedsAddress": "addr_test1vqdm0yd7fh2rytumuam6qdql5qjgamdzy96r6sy7v6t0j5qtneqaw",
+    "paramsToken": "75df301db6be9f81c8f85f865d89ea393782c1c8036c9cdc6df721c2504152414d53",
+    "vaultToken": "75df301db6be9f81c8f85f865d89ea393782c1c8036c9cdc6df721c25641554c54",
+    "shareToken": "c745c88ef880fe2deb22b8e8e9be9b44dc16f879bc36054e7b475328"
+  }
+}
